@@ -1,0 +1,158 @@
+!DOCTYPE html
+html lang=th
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0
+    titleAR เกมจับคู่เงาสัตว์title
+    
+    script src=httpsaframe.ioreleases1.3.0aframe.min.jsscript
+    script src=httpsraw.githack.comAR-js-orgAR.jsmasteraframebuildaframe-ar.jsscript
+
+    style
+        body { margin 0; overflow hidden; font-family 'Arial', sans-serif; }
+        
+         ส่วนแสดงสถานะเกมด้านบน 
+        #status-container {
+            position fixed;
+            top 20px;
+            left 50%;
+            transform translateX(-50%);
+            z-index 10;
+            text-align center;
+            width 90%;
+            max-width 400px;
+            pointer-events none;
+        }
+        .box-ui {
+            background rgba(0, 0, 0, 0.8);
+            color white;
+            padding 12px 20px;
+            border-radius 15px;
+            font-size 18px;
+            font-weight bold;
+            box-shadow 0 4px 6px rgba(0,0,0,0.3);
+        }
+        #result-message {
+            margin-top 10px;
+            font-size 22px;
+            display none;
+            padding 10px;
+            border-radius 10px;
+        }
+
+         ปุ่มกดเลือกสัตว์ด้านล่างจอ 
+        #button-container {
+            position fixed;
+            bottom 30px;
+            left 50%;
+            transform translateX(-50%);
+            z-index 10;
+            display flex;
+            gap 15px;
+            width 90%;
+            justify-content center;
+        }
+        .btn-choice {
+            background #FF9800;
+            color white;
+            border none;
+            padding 15px 25px;
+            font-size 18px;
+            font-weight bold;
+            border-radius 50px;
+            cursor pointer;
+            box-shadow 0 5px 15px rgba(0,0,0,0.3);
+            transition transform 0.1s, background-color 0.3s;
+        }
+        .btn-choiceactive {
+            transform scale(0.95);
+        }
+    style
+head
+body
+
+    div id=status-container
+        div class=box-ui id=instructionนี่คือเงาของสัตว์ตัวไหนเอ่ย 🔍div
+        div id=result-messagediv
+    div
+
+    div id=button-container
+        button class=btn-choice onclick=checkAnswer('นก')🐦 นกbutton
+        button class=btn-choice onclick=checkAnswer('ช้าง')🐘 ช้างbutton
+        button class=btn-choice onclick=checkAnswer('แมว')🐱 แมวbutton
+    div
+
+    a-scene embedded arjs=sourceType webcam; debugUIEnabled false;
+        
+        a-marker preset=hiro
+            
+            a-entity id=animal-group position=0 0.5 0 animation=property rotation; to 0 360 0; loop true; dur 6000; easing linear
+                
+                a-box id=body position=0 0 0 scale=1.2 0.8 0.8 material=color #111111; roughness 1;a-box
+                
+                a-box id=head position=0.7 0.3 0 scale=0.6 0.6 0.6 material=color #111111; roughness 1;a-box
+                
+                a-box id=trunk position=1.0 -0.1 0 scale=0.2 0.5 0.2 material=color #111111; roughness 1;a-box
+                
+                a-cylinder id=leg1 position=-0.4 -0.6 0.3 radius=0.1 height=0.5 material=color #111111;a-cylinder
+                a-cylinder id=leg2 position=-0.4 -0.6 -0.3 radius=0.1 height=0.5 material=color #111111;a-cylinder
+                a-cylinder id=leg3 position=0.4 -0.6 0.3 radius=0.1 height=0.5 material=color #111111;a-cylinder
+                a-cylinder id=leg4 position=0.4 -0.6 -0.3 radius=0.1 height=0.5 material=color #111111;a-cylinder
+                
+            a-entity
+
+        a-marker
+
+        a-entity cameraa-entity
+    a-scene
+
+    script
+         คำตอบที่ถูกต้องของรอบนี้
+        const correctAnswer = ช้าง;
+        let isGameOver = false;
+
+        function checkAnswer(chosenAnimal) {
+            if (isGameOver) return;  ถ้าชนะแล้วกดซ้ำไม่ได้
+
+            const resultMsg = document.getElementById('result-message');
+            const instruction = document.getElementById('instruction');
+
+            if (chosenAnimal === correctAnswer) {
+                isGameOver = true;
+                
+                 1. แสดงข้อความชนะ
+                instruction.style.display = 'none';
+                resultMsg.style.display = 'block';
+                resultMsg.style.backgroundColor = '#4CAF50';
+                resultMsg.style.color = 'white';
+                resultMsg.innerHTML = ถูกต้องแล้ว! มันคือพี่ช้างนั่นเอง 🎉🐘;
+
+                 2. ปลดล็อกเงา เปลี่ยนช้างสีดำให้กลายเป็นสีเทาตัวจริง
+                document.getElementById('body').setAttribute('material', 'color', '#808896');
+                document.getElementById('head').setAttribute('material', 'color', '#808896');
+                document.getElementById('trunk').setAttribute('material', 'color', '#656c7a');
+                document.getElementById('leg1').setAttribute('material', 'color', '#737a87');
+                document.getElementById('leg2').setAttribute('material', 'color', '#737a87');
+                document.getElementById('leg3').setAttribute('material', 'color', '#737a87');
+                document.getElementById('leg4').setAttribute('material', 'color', '#737a87');
+
+                 3. ใส่เอฟเฟกต์กระโดดดีใจให้ตัวสัตว์
+                const animalGroup = document.getElementById('animal-group');
+                animalGroup.setAttribute('animation__bounce', 'property position; to 0 0.9 0; dur 400; dir alternate; loop 4');
+                
+            } else {
+                 ถ้าตอบผิด
+                resultMsg.style.display = 'block';
+                resultMsg.style.backgroundColor = '#f44336';
+                resultMsg.style.color = 'white';
+                resultMsg.innerHTML = `❌ ยังไม่ถูกจ้า! ลองดูรูปทรงใหม่อีกทีนะ`;
+                
+                 ซ่อนข้อความผิดพลาดหลังจากผ่านไป 2 วินาที
+                setTimeout(() = {
+                    if(!isGameOver) resultMsg.style.display = 'none';
+                }, 2000);
+            }
+        }
+    script
+body
+html
